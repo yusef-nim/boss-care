@@ -76,7 +76,7 @@ export default function Home() {
   return <div className="app-shell">
     <header className="topbar">
       <div className="brand"><div className="brand-mark"><Droplets size={19} strokeWidth={2.5} /></div><span>Boss Care</span></div>
-      <div className="top-actions"><div className="privacy-pill"><ShieldCheck size={15} /> Your data stays yours</div><button className="avatar">MC</button>
+      <div className="top-actions"><div className="privacy-pill"><ShieldCheck size={15} /> Your data stays yours</div><button className="avatar">Y</button>
         <button className="mobile-menu" onClick={() => setMobileNav(!mobileNav)} aria-label="Menu">{mobileNav ? <X size={22} /> : <Menu size={22} />}</button></div>
     </header>
     <div className="layout">
@@ -85,13 +85,13 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="help-card" role="button" style={{ cursor: "pointer" }} onClick={() => { setTool("symptoms"); setMobileNav(false); }}><div className="help-icon"><HeartPulse size={18} /></div><div><strong>Need a little support?</strong><p>Explore care tips and guidance.</p></div><ChevronRight size={16} /></div>
           <button className="settings-link" onClick={() => { setShowSettings(true); setMobileNav(false); }}><SettingsIcon size={17} /> Settings</button>
-          <div className="profile"><div className="profile-avatar">MC</div><div><strong>MC</strong><span>Personal space</span></div><ChevronRight size={16} /></div>
+          <div className="profile"><div className="profile-avatar">Y</div><div><strong>Yusef</strong><span>Personal space</span></div><ChevronRight size={16} /></div>
         </div>
       </aside>
       <main className="content">
         <div className="page-heading"><div>
           <div className="eyebrow">{active === "Overview" ? new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "Your cycle space"}</div>
-          <h1>{active === "Overview" ? `${greeting}, MC` : active}</h1>
+          <h1>{active === "Overview" ? `${greeting}, Boss` : active}</h1>
           <p>{active === "Overview" ? "Here’s a gentle look at where you are in your cycle." : "Understand your patterns with clarity and care."}</p></div>
           <button className="primary-btn" onClick={ctx.openLog}><Plus size={18} /> Log period</button></div>
         {active === "Overview" && <Overview c={ctx} />}
