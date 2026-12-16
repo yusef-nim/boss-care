@@ -100,3 +100,7 @@
 .switch span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .switch.on{background:#7d68a8}.switch.on span{transform:translateX(18px)}
 .switch:focus-visible{outline:2px solid #b9a3d3;outline-offset:2px}
+
+/* Avatars show the full name, so they are pills rather than circles */
+.avatar,.profile-avatar{width:auto;min-width:32px;height:32px;padding:0 13px;border-radius:16px;font-size:11px}
+.profile-avatar{height:30px;padding:0 11px;font-size:10px}

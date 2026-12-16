@@ -76,7 +76,7 @@ export default function Home() {
   return <div className="app-shell">
     <header className="topbar">
       <div className="brand"><div className="brand-mark"><Droplets size={19} strokeWidth={2.5} /></div><span>Boss Care</span></div>
-      <div className="top-actions"><div className="privacy-pill"><ShieldCheck size={15} /> Your data stays yours</div><button className="avatar">Y</button>
+      <div className="top-actions"><div className="privacy-pill"><ShieldCheck size={15} /> Your data stays yours</div><button className="avatar">Yusef</button>
         <button className="mobile-menu" onClick={() => setMobileNav(!mobileNav)} aria-label="Menu">{mobileNav ? <X size={22} /> : <Menu size={22} />}</button></div>
     </header>
     <div className="layout">
@@ -85,7 +85,7 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="help-card" role="button" style={{ cursor: "pointer" }} onClick={() => { setTool("symptoms"); setMobileNav(false); }}><div className="help-icon"><HeartPulse size={18} /></div><div><strong>Need a little support?</strong><p>Explore care tips and guidance.</p></div><ChevronRight size={16} /></div>
           <button className="settings-link" onClick={() => { setShowSettings(true); setMobileNav(false); }}><SettingsIcon size={17} /> Settings</button>
-          <div className="profile"><div className="profile-avatar">Y</div><div><strong>Yusef</strong><span>Personal space</span></div><ChevronRight size={16} /></div>
+          <div className="profile"><div className="profile-avatar">Yusef</div><div><strong>Yusef</strong><span>Personal space</span></div><ChevronRight size={16} /></div>
         </div>
       </aside>
       <main className="content">
