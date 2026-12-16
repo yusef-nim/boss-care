@@ -80,10 +80,14 @@ export function futureMarks(stats: Stats, count = 3) {
 }
 
 export type PhaseKey = "menstrual" | "follicular" | "fertile" | "ovulation" | "luteal" | "late";
-export function getPhase(cycleDay: number, avg: number, periodLen: number): { key: PhaseKey; title: string; text: string } {
+export function getPhase(cycleDay: number, avg: number, periodLen: number, fertility = true): { key: PhaseKey; title: string; text: string } {
   const ov = avg - 14;
   if (cycleDay > avg) return { key: "late", title: "Period may be late", text: "Timing shifts with stress, travel and routine. Log your period when it starts." };
   if (cycleDay <= periodLen) return { key: "menstrual", title: "Menstrual phase", text: "Your period is here. Rest, warmth and iron-rich foods can help you feel better." };
+  const inWindow = cycleDay >= ov - 5 && cycleDay <= ov + 1;
+  if (!fertility && inWindow) return cycleDay <= ov
+    ? { key: "follicular", title: "Follicular phase", text: "Energy may start to rise. A good time for fresh starts and movement." }
+    : { key: "luteal", title: "Luteal phase", text: "You may feel more tired or sensitive as your period approaches. Go gently." };
   if (cycleDay === ov) return { key: "ovulation", title: "Estimated ovulation", text: "Ovulation is likely around now. Many people feel more energetic and social." };
   if (cycleDay >= ov - 5 && cycleDay <= ov + 1) return { key: "fertile", title: "Fertile window", text: "Chances of pregnancy are higher in these days. These are estimates, not contraception." };
   if (cycleDay < ov - 5) return { key: "follicular", title: "Follicular phase", text: "Energy may start to rise. A good time for fresh starts and movement." };

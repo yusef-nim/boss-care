@@ -1,11 +1,11 @@
 import type { CSSProperties } from "react";
 import { useCountUp } from "../hooks";
 
-export default function Ring({ cycleDay, avg, periodLen }: { cycleDay: number; avg: number; periodLen: number }) {
+export default function Ring({ cycleDay, avg, periodLen, showFertile }: { cycleDay: number; avg: number; periodLen: number; showFertile: boolean }) {
   const R = 50, C = 2 * Math.PI * R, ov = avg - 14;
   const arcs = [
     { a: 0, b: Math.min(1, periodLen / avg), color: "#cabbe3" },
-    { a: Math.max(0, (ov - 6) / avg), b: Math.min(1, (ov + 1) / avg), color: "#f2c9b8" },
+    ...(showFertile ? [{ a: Math.max(0, (ov - 6) / avg), b: Math.min(1, (ov + 1) / avg), color: "#f2c9b8" }] : []),
   ];
   const shown = useCountUp(cycleDay);
   const angle = Math.min(1, Math.max(0, (cycleDay - 0.5) / avg)) * 360;

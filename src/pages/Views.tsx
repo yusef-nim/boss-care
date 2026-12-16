@@ -19,18 +19,19 @@ export type Ctx = {
   openDay: (date: string) => void;
   patchDaily: (date: string, patch: Partial<Daily>) => void;
   setTool: (t: ToolKind) => void;
+  fertility: boolean;          // advanced setting: show fertile window & ovulation
 };
 
 const rv = (n: number) => ({ "--d": n } as CSSProperties);
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-function insight(stats: Stats, pred: Prediction | null) {
+function insight(stats: Stats, pred: Prediction | null, fertility: boolean) {
   if (!pred) return { title: "Start your story", text: "Log your first period and Boss Care will start predicting your next one." };
   const d = pred.daysUntil, today = todayIso();
   if (d < -14) return { title: "Time to update your log", text: "Your last logged period was a while ago. Add your latest period to refresh predictions." };
   if (d < 0) return { title: "Running a little late", text: `Your period is ${plural(-d, "day")} later than predicted. Stress, travel and routine changes can shift timing. Log it when it starts.` };
   if (d <= 3) return { title: "Period coming up", text: d === 0 ? "Your period is expected today. Keep supplies handy." : `Your period is expected in ${plural(d, "day")}. A good moment to pack supplies and plan some rest.` };
-  if (today >= iso(pred.fertileStart) && today <= iso(pred.fertileEnd)) return { title: "In your fertile window", text: `Estimated fertile window: ${formatDate(pred.fertileStart)} – ${formatDate(pred.fertileEnd)}. These are estimates and should not be used as contraception.` };
+  if (fertility && today >= iso(pred.fertileStart) && today <= iso(pred.fertileEnd)) return { title: "In your fertile window", text: `Estimated fertile window: ${formatDate(pred.fertileStart)} – ${formatDate(pred.fertileEnd)}. These are estimates and should not be used as contraception.` };
   if (stats.consistency !== null) return { title: "A small pattern worth noticing", text: `Your last ${stats.lens.length} cycles varied by ${plural(stats.spread!, "day")}. ${stats.sd! <= 2 ? "That is very regular." : "Some variation is completely normal."}` };
   return { title: "Keep logging", text: "Log at least 3 periods to unlock personalised patterns." };
 }
@@ -43,8 +44,8 @@ export function Overview({ c }: { c: Ctx }) {
   const { logs, daily, stats, pred } = c;
   const today = todayIso();
   const todayEntry = daily.find(d => d.date === today);
-  const phase = pred ? getPhase(pred.cycleDay, stats.avgCycle, stats.avgPeriod) : null;
-  const note = insight(stats, pred);
+  const phase = pred ? getPhase(pred.cycleDay, stats.avgCycle, stats.avgPeriod, c.fertility) : null;
+  const note = insight(stats, pred, c.fertility);
   const water = todayEntry?.water || 0;
   return <>
     <section className="hero-grid">
@@ -53,23 +54,23 @@ export function Overview({ c }: { c: Ctx }) {
         {pred ? <>
           <div className="forecast-date">{formatDate(pred.next)} <span>· {forecastLabel(pred)}</span></div>
           <p className="muted">Based on {stats.lens.length ? `your last ${plural(stats.lens.length, "cycle")}` : "a typical 28-day cycle"}, your next period is likely to begin around this date.</p>
-          <div className="fertile-line"><Leaf size={14} /> Fertile window <strong>{formatDate(pred.fertileStart)} – {formatDate(pred.fertileEnd)}</strong> · ovulation ~{formatDate(pred.ovulation)}</div>
+          {c.fertility && <div className="fertile-line"><Leaf size={14} /> Fertile window <strong>{formatDate(pred.fertileStart)} – {formatDate(pred.fertileEnd)}</strong> · ovulation ~{formatDate(pred.ovulation)}</div>}
           <div className="forecast-footer">
             <div className="mini-stat"><span>Cycle day</span><strong>{pred.cycleDay} <small>/ {stats.avgCycle}</small></strong></div>
             <div className="mini-stat"><span>Typical length</span><strong>{stats.avgCycle} <small>days</small></strong></div>
             <button className="text-btn" onClick={() => c.setActive("Calendar")}>View calendar <ArrowRight size={15} /></button>
           </div>
         </> : <div className="empty-state">
-          <CalendarDays size={22} /><strong>No predictions yet</strong><span>Log the start of your last period to see your next period and fertile window.</span>
+          <CalendarDays size={22} /><strong>No predictions yet</strong><span>Log the start of your last period to see when your next one is likely to start.</span>
           <button className="secondary-btn" onClick={c.openLog}>Log a period <Plus size={14} /></button>
         </div>}
       </div>
       <div className="ring-card reveal" style={rv(1)}>
         <div className="card-top"><span className="section-label">CYCLE AT A GLANCE</span><span className="icon-btn" title="Colours show your period, fertile window and today"><Info size={16} /></span></div>
         {pred && phase ? <div className="ring-wrap">
-          <Ring cycleDay={pred.cycleDay} avg={stats.avgCycle} periodLen={stats.avgPeriod} />
+          <Ring cycleDay={pred.cycleDay} avg={stats.avgCycle} periodLen={stats.avgPeriod} showFertile={c.fertility} />
           <div className="phase-copy"><strong>{phase.title}</strong><p>{phase.text}</p>
-            <div className="phase-key"><span className="key-dot lavender" /> Period <span className="key-dot peach" /> Fertile window <span className="key-dot green" /> Today</div></div>
+            <div className="phase-key"><span className="key-dot lavender" /> Period {c.fertility && <><span className="key-dot peach" /> Fertile window </>}<span className="key-dot green" /> Today</div></div>
         </div> : <p className="muted" style={{ marginTop: 20 }}>Your cycle ring appears here after you log a period.</p>}
       </div>
     </section>
@@ -133,15 +134,17 @@ export function CalendarView({ c, onEdit, onDelete }: { c: Ctx; onEdit: (l: Log)
           const ds = iso(new Date(month.getFullYear(), month.getMonth(), i + 1));
           const isPeriod = logs.some(l => ds >= l.start && ds <= (l.end || l.start));
           const isFirst = !isPeriod && marks.first.has(ds), isPred = !isPeriod && marks.periodDays.has(ds);
+          const isOv = c.fertility && marks.ovulation.has(ds), isFertile = c.fertility && !isPeriod && !isPred && marks.fertile.has(ds);
           const entry = daily.find(d => d.date === ds);
-          const cls = ["cal-day", isPeriod && "period-day", isPred && "predicted-day", isFirst && "forecast-day", ds === today && "today"].filter(Boolean).join(" ");
+          const cls = ["cal-day", isPeriod && "period-day", isPred && "predicted-day", isFirst && "forecast-day", isFertile && "fertile-day", isOv && "ovulation-day", ds === today && "today"].filter(Boolean).join(" ");
           return <button key={ds} className={cls} style={{ "--i": i } as CSSProperties} onClick={() => c.openDay(ds)}>
-            <span>{i + 1}</span>{isPeriod && <i />}{isFirst && <small>predicted</small>}
+            <span>{i + 1}</span>{isPeriod && <i />}{isFirst && <small>predicted</small>}{isOv && !isFirst && <small>ovulation</small>}
             {entry && <em className="cal-mood">{moodOf(entry.mood) || "•"}</em>}
           </button>;
         })}
       </div>
-      <div className="calendar-legend"><span><i className="legend-period" /> Period</span><span><i className="legend-forecast" /> Predicted</span><span><i className="legend-today" /> Today</span></div>
+      <div className="calendar-legend"><span><i className="legend-period" /> Period</span><span><i className="legend-forecast" /> Predicted</span>{c.fertility && <span><i className="legend-fertile" /> Fertile window</span>}<span><i className="legend-today" /> Today</span></div>
+      {c.fertility && <p className="muted" style={{ marginTop: 14, fontSize: 10 }}>Fertile window and ovulation are estimates. They are not a method of contraception.</p>}
     </div>
     <div className="entries-card">
       <div className="section-heading"><div><h2>Saved entries</h2><p>Edit or remove any period you have logged.</p></div></div>

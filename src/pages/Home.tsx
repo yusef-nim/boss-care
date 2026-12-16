@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { Activity, BarChart3, CalendarDays, ChevronRight, CircleHelp, ClipboardList, Droplets, HeartPulse, Menu, Plus, ShieldCheck, X } from "lucide-react";
+import { Activity, BarChart3, CalendarDays, ChevronRight, ClipboardList, Droplets, HeartPulse, Menu, Plus, Settings as SettingsIcon, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import ToolModal, { type ToolKind } from "../components/ToolModal";
 import DayModal from "../components/DayModal";
+import SettingsModal, { type Settings } from "../components/SettingsModal";
 import { LogModal, ReportModal } from "../components/Modals";
 import { CalendarView, InsightsView, Overview, ReportsView, type Ctx } from "./Views";
 import { useLocalState } from "../hooks";
@@ -24,6 +25,8 @@ export default function Home() {
   const [active, setActive] = useState("Overview");
   const [logs, setLogs] = useLocalState<Log[]>("boss-care-logs", []);
   const [daily, setDaily] = useLocalState<Daily[]>("boss-care-daily", []);
+  const [settings, setSettings] = useLocalState<Settings>("boss-care-settings", { fertility: false });
+  const [showSettings, setShowSettings] = useState(false);
   const [showLog, setShowLog] = useState(false);
   const [editingLog, setEditingLog] = useState<Log | null>(null);
   const [dayOpen, setDayOpen] = useState<string | null>(null);
@@ -46,7 +49,7 @@ export default function Home() {
     saveDay(date, !next.mood && !next.symptoms.length && !next.water && !next.note ? null : next);
   };
 
-  const ctx: Ctx = { logs: logsDesc, daily, stats, pred, setActive, openLog: () => { setEditingLog(null); setShowLog(true); }, openDay: setDayOpen, patchDaily, setTool };
+  const ctx: Ctx = { logs: logsDesc, daily, stats, pred, setActive, openLog: () => { setEditingLog(null); setShowLog(true); }, openDay: setDayOpen, patchDaily, setTool, fertility: !!settings.fertility };
 
   const handleExport = () => {
     const text = `Boss Care summary\nGenerated: ${new Date().toLocaleDateString()}\nAverage cycle: ${stats.avgCycle} days\nAverage period: ${stats.avgPeriod} days\nNext period: ${pred ? formatDate(pred.next) : "not enough data"}\nPeriods logged: ${logs.length}\n\nRecent periods:\n${logsDesc.map(l => `${l.start} to ${l.end || "ongoing"} · ${l.flow}${l.symptoms.length ? " · " + l.symptoms.join(", ") : ""}`).join("\n")}`;
@@ -81,7 +84,7 @@ export default function Home() {
         <nav>{navItems.map(({ label, icon: Icon }) => <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => { setActive(label); setMobileNav(false); }}><Icon size={18} /><span>{label}</span></button>)}</nav>
         <div className="sidebar-bottom">
           <div className="help-card" role="button" style={{ cursor: "pointer" }} onClick={() => { setTool("symptoms"); setMobileNav(false); }}><div className="help-icon"><HeartPulse size={18} /></div><div><strong>Need a little support?</strong><p>Explore care tips and guidance.</p></div><ChevronRight size={16} /></div>
-          <button className="settings-link" onClick={() => toast("Everything you log stays in this browser. Use Reports → Save backup to keep a copy.")}><CircleHelp size={17} /> Help &amp; privacy</button>
+          <button className="settings-link" onClick={() => { setShowSettings(true); setMobileNav(false); }}><SettingsIcon size={17} /> Settings</button>
           <div className="profile"><div className="profile-avatar">MC</div><div><strong>MC</strong><span>Personal space</span></div><ChevronRight size={16} /></div>
         </div>
       </aside>
@@ -101,6 +104,7 @@ export default function Home() {
       onSave={log => { saveLogs(editingLog ? logs.map(i => i.id === log.id ? log : i) : [log, ...logs]); setShowLog(false); setEditingLog(null); toast.success(editingLog ? "Entry updated" : "Period logged"); }} />}
     {dayOpen && <DayModal key={dayOpen} date={dayOpen} initial={daily.find(d => d.date === dayOpen)} badge={dayBadge(dayOpen)} onClose={() => setDayOpen(null)}
       onSave={entry => { saveDay(dayOpen, entry); setDayOpen(null); toast.success(entry ? "Check-in saved" : "Day cleared"); }} />}
+    {showSettings && <SettingsModal settings={settings} onChange={setSettings} onClose={() => setShowSettings(false)} />}
     {tool && <ToolModal kind={tool} onClose={() => setTool(null)} />}
     {showReport && <ReportModal logsCount={logs.length} stats={stats} pred={pred} topSymptom={topSymptom} onClose={() => setShowReport(false)} onExport={handleExport} />}
     {!toastShown && <div className="privacy-banner"><ShieldCheck size={16} /><span>Boss Care is private by design. Your entries are stored only in this browser.</span><button onClick={() => setToastShown(true)} aria-label="Dismiss"><X size={14} /></button></div>}
