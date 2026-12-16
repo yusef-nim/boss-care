@@ -133,17 +133,15 @@ export function CalendarView({ c, onEdit, onDelete }: { c: Ctx; onEdit: (l: Log)
           const ds = iso(new Date(month.getFullYear(), month.getMonth(), i + 1));
           const isPeriod = logs.some(l => ds >= l.start && ds <= (l.end || l.start));
           const isFirst = !isPeriod && marks.first.has(ds), isPred = !isPeriod && marks.periodDays.has(ds);
-          const isOv = marks.ovulation.has(ds), isFertile = !isPeriod && !isPred && marks.fertile.has(ds);
           const entry = daily.find(d => d.date === ds);
-          const cls = ["cal-day", isPeriod && "period-day", isPred && "predicted-day", isFirst && "forecast-day", isFertile && "fertile-day", isOv && "ovulation-day", ds === today && "today"].filter(Boolean).join(" ");
+          const cls = ["cal-day", isPeriod && "period-day", isPred && "predicted-day", isFirst && "forecast-day", ds === today && "today"].filter(Boolean).join(" ");
           return <button key={ds} className={cls} style={{ "--i": i } as CSSProperties} onClick={() => c.openDay(ds)}>
-            <span>{i + 1}</span>{isPeriod && <i />}{isFirst && <small>predicted</small>}{isOv && !isFirst && <small>ovulation</small>}
+            <span>{i + 1}</span>{isPeriod && <i />}{isFirst && <small>predicted</small>}
             {entry && <em className="cal-mood">{moodOf(entry.mood) || "•"}</em>}
           </button>;
         })}
       </div>
-      <div className="calendar-legend"><span><i className="legend-period" /> Period</span><span><i className="legend-forecast" /> Predicted</span><span><i className="legend-fertile" /> Fertile window</span><span><i className="legend-today" /> Today</span></div>
-      <p className="muted" style={{ marginTop: 14, fontSize: 10 }}>Fertile window and ovulation are estimates. They are not a method of contraception.</p>
+      <div className="calendar-legend"><span><i className="legend-period" /> Period</span><span><i className="legend-forecast" /> Predicted</span><span><i className="legend-today" /> Today</span></div>
     </div>
     <div className="entries-card">
       <div className="section-heading"><div><h2>Saved entries</h2><p>Edit or remove any period you have logged.</p></div></div>
