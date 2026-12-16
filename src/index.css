@@ -104,3 +104,14 @@
 /* Avatars show the full name, so they are pills rather than circles */
 .avatar,.profile-avatar{width:auto;min-width:32px;height:32px;padding:0 13px;border-radius:16px;font-size:11px}
 .profile-avatar{height:30px;padding:0 11px;font-size:10px}
+
+/* Report action cards: clean, aligned layout on mobile */
+.report-action-card strong{display:block;line-height:1.3}
+@media(max-width:650px){
+  .report-action-card{display:grid;grid-template-columns:37px 1fr;align-items:start;gap:12px 13px}
+  .report-action-card>div:nth-child(2){min-width:0}
+  .report-action-card>.secondary-btn,.report-action-card>.backup-btns{grid-column:1 / -1;margin:0}
+  .report-action-card>.secondary-btn{width:100%;justify-content:center}
+  .report-action-card>.backup-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .report-action-card .backup-btns .secondary-btn{width:100%;justify-content:center;margin:0}
+}
