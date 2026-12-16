@@ -123,7 +123,7 @@ export function CalendarView({ c, onEdit, onDelete }: { c: Ctx; onEdit: (l: Log)
   const title = month.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const moodOf = (k?: string) => MOODS.find(m => m.k === k)?.e;
   return <div className="calendar-view">
-    <div className="calendar-head"><div><h2>{title}</h2><p>Tap a day to add a mood, symptoms or notes.</p></div><button className="primary-btn" onClick={c.openLog}><Plus size={18} /> Log period</button></div>
+    <div className="calendar-head"><div><h2>{title}</h2><p>Tap a day to add a mood, symptoms or notes.</p></div></div>
     <div className="calendar-card">
       <div className="month-nav"><button aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>‹</button><strong>{title}</strong><button aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>›</button></div>
       <div className="weekdays">{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(t => <span key={t}>{t}</span>)}</div>
